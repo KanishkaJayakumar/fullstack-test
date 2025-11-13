@@ -1,30 +1,34 @@
+# docker-compose.yml
 version: '3.8'
 services:
   db:
     image: mysql:8.0
+    container_name: mysql_db
     environment:
       MYSQL_ROOT_PASSWORD: MySql@3306
       MYSQL_DATABASE: appdb
-    ports:
-      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    expose:
+      - "3306"
 
   backend:
     build: ./backend
+    container_name: backend_service
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/appdb
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=MySql@3306
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/appdb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: MySql@3306
     depends_on:
       - db
 
   frontend:
     build: ./frontend
+    container_name: frontend_service
     ports:
-      - "4200:4200"
+      - "80:80"
     depends_on:
       - backend
 
